@@ -131,3 +131,7 @@ Clean architecture layers:
 - Input validation uses `zod`.
 - Transport: STDIO only.
 - Build: `tsc` (`npm run build`).
+
+## Contributing
+
+See `CONTRIBUTING.md` for guidelines.
