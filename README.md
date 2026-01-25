@@ -39,8 +39,8 @@ Example Codex MCP config:
 
 ```toml
 [mcp_servers.bitrix24]
-command = "node"
-args = ["/path/to/mcp-bitrix24/dist/cli.js"]
+command = "npx"
+args = ["-y", "mcp-bitrix24"]
 
 [mcp_servers.bitrix24.env]
 BITRIX24_WEBHOOK_URL = "https://<your-domain>/rest/<user_id>/<webhook>/"
