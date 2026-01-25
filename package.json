@@ -1,0 +1,25 @@
+{
+  "name": "mcp-bitrix24",
+  "version": "0.1.0",
+  "description": "MCP server for Bitrix24 Tasks and Groups",
+  "type": "module",
+  "bin": {
+    "mcp-bitrix24": "dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.30",
+    "typescript": "^5.4.5"
+  }
+}
