@@ -21,13 +21,7 @@ npm install
 npm run build
 ```
 
-Run (after build):
-
-```bash
-node dist/cli.js
-```
-
-Or package usage:
+Run via npm:
 
 ```bash
 npx mcp-bitrix24
