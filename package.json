@@ -3,9 +3,31 @@
   "version": "0.1.0",
   "description": "MCP server for Bitrix24 Tasks and Groups",
   "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/stemirkhan/mcp-bitrix24.git"
+  },
   "bin": {
     "mcp-bitrix24": "dist/cli.js"
   },
+  "keywords": [
+    "mcp",
+    "model context protocol",
+    "bitrix24",
+    "bitrix",
+    "tasks",
+    "codex",
+    "json-rpc",
+    "webhook",
+    "crm",
+    "project management",
+    "task management",
+    "integration",
+    "cli",
+    "typescript",
+    "nodejs"
+  ],
   "scripts": {
     "build": "tsc -p tsconfig.json"
   },

@@ -2,11 +2,6 @@
 
 MCP server for Bitrix24 Tasks, Workgroups, and Users. Implements MCP/JSON-RPC over STDIO.
 
-## Links
-
-- npm: https://www.npmjs.com/package/mcp-bitrix24
-- GitHub: https://github.com/stemirkhan/mcp-bitrix24
-
 ## Features
 
 - Tasks: create, update, close, reopen, list
