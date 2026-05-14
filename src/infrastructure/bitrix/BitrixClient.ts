@@ -3,6 +3,7 @@ import {
   CloseTaskInput,
   CreateGroupInput,
   CreateTaskInput,
+  GetTaskInput,
   ListGroupsInput,
   ListTaskHistoryInput,
   ListTasksInput,
@@ -122,13 +123,29 @@ export class BitrixClient implements BitrixGateway {
     }
     const params: Record<string, unknown> = {
       filter,
-      select: ["ID", "TITLE", "STATUS"]
+      select: [
+        "ID",
+        "TITLE",
+        "STATUS",
+        "DEADLINE",
+        "RESPONSIBLE_ID",
+        "GROUP_ID",
+        "CREATED_DATE",
+        "CLOSED_DATE",
+        "PRIORITY",
+        "DESCRIPTION"
+      ]
     };
     if (input.start !== undefined) {
       params.start = input.start;
     }
     const result: unknown = await this.callApi<unknown>("tasks.task.list", params);
     return this.parseTaskList(result, input.start, input.limit);
+  }
+
+  public async getTask(input: GetTaskInput): Promise<Task> {
+    const result: unknown = await this.callApi<unknown>("tasks.task.get", { taskId: input.taskId });
+    return this.parseTaskGet(result);
   }
 
   public async listTaskHistory(input: ListTaskHistoryInput): Promise<TaskHistoryItem[]> {
@@ -420,6 +437,14 @@ export class BitrixClient implements BitrixGateway {
     throw new DomainError("INVALID_RESPONSE", `Invalid ${action} response`, { result });
   }
 
+  private parseTaskGet(result: unknown): Task {
+    if (typeof result !== "object" || result === null) {
+      throw new Error("Unexpected response shape from tasks.task.get");
+    }
+    const record = result as Record<string, unknown>;
+    return this.parseTask(record.task);
+  }
+
   private parseTaskList(result: unknown, start?: number, limit?: number): Task[] {
     const items: unknown[] = this.extractArray(result, ["tasks", "items"]);
     let tasks: Task[] = items.map((item: unknown) => this.parseTask(item));
@@ -516,7 +541,52 @@ export class BitrixClient implements BitrixGateway {
       throw new DomainError("INVALID_RESPONSE", "Invalid task status", { item });
     }
     const status: string = String(statusValue);
-    return { id, title: titleValue, status };
+    const task: Task = { id, title: titleValue, status };
+
+    const description: unknown = record.DESCRIPTION ?? record.description;
+    if (typeof description === "string" && description.length > 0) {
+      task.description = description;
+    }
+
+    const deadline: unknown = record.DEADLINE ?? record.deadline;
+    if (typeof deadline === "string" && deadline.length > 0) {
+      task.deadline = deadline;
+    }
+
+    const responsibleId: unknown = record.RESPONSIBLE_ID ?? record.responsibleId;
+    if (responsibleId !== undefined && responsibleId !== null && responsibleId !== "") {
+      const parsed = Number(responsibleId);
+      if (Number.isFinite(parsed)) {
+        task.responsible_id = parsed;
+      }
+    }
+
+    const groupId: unknown = record.GROUP_ID ?? record.groupId;
+    if (groupId !== undefined && groupId !== null) {
+      const parsed = Number(groupId);
+      if (Number.isFinite(parsed)) {
+        task.group_id = parsed === 0 ? null : parsed;
+      }
+    }
+
+    const createdDate: unknown = record.CREATED_DATE ?? record.createdDate;
+    if (typeof createdDate === "string" && createdDate.length > 0) {
+      task.created_date = createdDate;
+    }
+
+    const closedDate: unknown = record.CLOSED_DATE ?? record.closedDate;
+    if (typeof closedDate === "string" && closedDate.length > 0) {
+      task.closed_date = closedDate;
+    } else if (closedDate === null) {
+      task.closed_date = null;
+    }
+
+    const priority: unknown = record.PRIORITY ?? record.priority;
+    if (priority !== undefined && priority !== null && priority !== "") {
+      task.priority = String(priority);
+    }
+
+    return task;
   }
 
   private parseTaskHistoryItem(item: unknown): TaskHistoryItem {

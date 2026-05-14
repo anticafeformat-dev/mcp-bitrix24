@@ -27,7 +27,7 @@ export const listTasksTool = (service: TaskService): ToolDefinition => {
       },
       additionalProperties: false
     },
-    handler: async (input: unknown): Promise<{ tasks: { id: number; title: string; status: string }[] }> => {
+    handler: async (input: unknown): Promise<{ tasks: Task[] }> => {
       const parsed = inputSchema.safeParse(input ?? {});
       if (!parsed.success) {
         throw new McpError(jsonRpcErrorCodes.invalidParams, "Invalid params", {
@@ -41,13 +41,7 @@ export const listTasksTool = (service: TaskService): ToolDefinition => {
           start: parsed.data.start,
           limit: parsed.data.limit
         });
-        return {
-          tasks: tasks.map((task: Task) => ({
-            id: task.id,
-            title: task.title,
-            status: task.status
-          }))
-        };
+        return { tasks };
       } catch (error: unknown) {
         if (error instanceof DomainError) {
           throw mapDomainError(error);
