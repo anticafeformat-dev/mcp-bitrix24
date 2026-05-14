@@ -123,7 +123,9 @@ export class McpServer {
     }
     const args: unknown = record.arguments ?? {};
     const result: unknown = await tool.handler(args);
-    return result;
+    return {
+      content: [{ type: "text", text: JSON.stringify(result) }]
+    };
   }
 
   private sendResult(id: JsonRpcId, result: unknown): void {
