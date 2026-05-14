@@ -450,8 +450,13 @@ export class BitrixClient implements BitrixGateway {
       throw new DomainError("INVALID_RESPONSE", "Invalid task fields response", { result });
     }
     const record = result as Record<string, unknown>;
+    let source: Record<string, unknown> = record;
+    const inner = record.fields;
+    if (inner && typeof inner === "object" && !Array.isArray(inner)) {
+      source = inner as Record<string, unknown>;
+    }
     const fields: TaskFields = {};
-    for (const [key, value] of Object.entries(record)) {
+    for (const [key, value] of Object.entries(source)) {
       if (!value || typeof value !== "object" || Array.isArray(value)) {
         throw new DomainError("INVALID_RESPONSE", "Invalid task field definition", { key, value });
       }
